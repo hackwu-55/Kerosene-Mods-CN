@@ -1,0 +1,274 @@
+{
+  "version": "1.0.5",
+  "url": "https://github.com/gunfumastered/gun-fu/releases/download/v1.0.5/GunFu-1.0.5-Kerosene.zip",
+  "archiveSHA256": "d418cb4d7f151d881766a87178ff13c5d8d55796903edbfdd253d3eccc9028f5",
+  "originalSHA256": "352c3c35325ce31e34feca3aa5fef1d83f47e5be1ab47bd6810a71bf430e6f20",
+  "localizedSHA256": "6046a324a0810a51dcb228ea7756b12f7f357e67d329b966926f5274d26946eb",
+  "strings": [
+    {
+      "offset": 240224,
+      "bytes": 12,
+      "text": "鼠标中键"
+    },
+    {
+      "offset": 240464,
+      "bytes": 6,
+      "text": "摔投"
+    },
+    {
+      "offset": 240472,
+      "bytes": 16,
+      "text": "摔投后处决"
+    },
+    {
+      "offset": 240496,
+      "bytes": 17,
+      "text": "转为压制"
+    },
+    {
+      "offset": 240520,
+      "bytes": 23,
+      "text": "地面处决"
+    },
+    {
+      "offset": 240544,
+      "bytes": 17,
+      "text": "正在起身"
+    },
+    {
+      "offset": 240624,
+      "bytes": 7,
+      "text": "稍候"
+    },
+    {
+      "offset": 240632,
+      "bytes": 28,
+      "text": "请先下车"
+    },
+    {
+      "offset": 241024,
+      "bytes": 86,
+      "text": "枪斗术：游戏动画异常，已停用，请重启游戏。"
+    },
+    {
+      "offset": 241120,
+      "bytes": 80,
+      "text": "枪斗术：游戏未调用姿势，动作未显示，请反馈给作者。"
+    },
+    {
+      "offset": 241336,
+      "bytes": 24,
+      "text": "没有可用目标"
+    },
+    {
+      "offset": 241368,
+      "bytes": 52,
+      "text": "需要游戏中的成年人物角色"
+    },
+    {
+      "offset": 241424,
+      "bytes": 12,
+      "text": "弹药耗尽"
+    },
+    {
+      "offset": 241440,
+      "bytes": 22,
+      "text": "无适用动作"
+    },
+    {
+      "offset": 241464,
+      "bytes": 29,
+      "text": "这里地面不平"
+    },
+    {
+      "offset": 241496,
+      "bytes": 45,
+      "text": "身后没有足够的摔投空间"
+    },
+    {
+      "offset": 241544,
+      "bytes": 43,
+      "text": "地面不平，无法摔投"
+    },
+    {
+      "offset": 241592,
+      "bytes": 27,
+      "text": "这里空间不足"
+    },
+    {
+      "offset": 241624,
+      "bytes": 23,
+      "text": "有障碍物"
+    },
+    {
+      "offset": 241664,
+      "bytes": 20,
+      "text": "枪斗术停用：%s"
+    },
+    {
+      "offset": 243880,
+      "bytes": 13,
+      "text": "弹药用尽 "
+    },
+    {
+      "offset": 243936,
+      "bytes": 10,
+      "text": "左键/RT"
+    },
+    {
+      "offset": 243952,
+      "bytes": 29,
+      "text": "%s 开枪    %s 放开"
+    },
+    {
+      "offset": 244416,
+      "bytes": 28,
+      "text": "方向键下 压制    "
+    },
+    {
+      "offset": 244448,
+      "bytes": 58,
+      "text": "R2 开枪    叉键 处决    %s圆圈键 放开"
+    },
+    {
+      "offset": 244512,
+      "bytes": 49,
+      "text": "RT 开枪    A 处决    %sB 放开"
+    },
+    {
+      "offset": 244568,
+      "bytes": 55,
+      "text": "左键 开枪    %s 处决    空格 放开"
+    },
+    {
+      "offset": 244624,
+      "bytes": 75,
+      "text": "左键 开枪    %s 处决    %s 压制    空格 放开"
+    },
+    {
+      "offset": 244784,
+      "bytes": 12,
+      "text": "弹药耗尽"
+    },
+    {
+      "offset": 245096,
+      "bytes": 32,
+      "text": "请先拿出手枪"
+    },
+    {
+      "offset": 245136,
+      "bytes": 43,
+      "text": "枪斗术：前方没有足够近的目标"
+    },
+    {
+      "offset": 245184,
+      "bytes": 13,
+      "text": "%s  枪斗术"
+    },
+    {
+      "offset": 245200,
+      "bytes": 10,
+      "text": "%s  摔投"
+    },
+    {
+      "offset": 245216,
+      "bytes": 29,
+      "text": "%s  枪斗术      %s  摔投"
+    },
+    {
+      "offset": 245344,
+      "bytes": 29,
+      "text": "无法生成假人"
+    },
+    {
+      "offset": 245392,
+      "bytes": 7,
+      "text": "关: %s"
+    },
+    {
+      "offset": 245400,
+      "bytes": 26,
+      "text": "异常停用，请重启"
+    },
+    {
+      "offset": 245432,
+      "bytes": 26,
+      "text": "地面压制中"
+    },
+    {
+      "offset": 245464,
+      "bytes": 12,
+      "text": "擒拿中"
+    },
+    {
+      "offset": 245480,
+      "bytes": 6,
+      "text": "就绪"
+    },
+    {
+      "offset": 245488,
+      "bytes": 27,
+      "text": "所有功能均已关闭"
+    },
+    {
+      "offset": 245552,
+      "bytes": 44,
+      "text": "无法读取内置动画"
+    },
+    {
+      "offset": 245648,
+      "bytes": 101,
+      "text": "检测到重复的枪斗术扩展。请在 mods 中仅保留一份并重启游戏。"
+    },
+    {
+      "offset": 245760,
+      "bytes": 70,
+      "text": "枪斗术重复安装，已停用此副本。请仅保留一份。"
+    },
+    {
+      "offset": 245832,
+      "bytes": 7,
+      "text": "关: %s"
+    },
+    {
+      "offset": 248376,
+      "bytes": 12,
+      "text": "已关闭"
+    },
+    {
+      "offset": 250240,
+      "bytes": 12,
+      "text": "内存不足"
+    },
+    {
+      "offset": 250256,
+      "bytes": 28,
+      "text": "无法初始化挂钩"
+    },
+    {
+      "offset": 250368,
+      "bytes": 28,
+      "text": "游戏繁忙，请重试"
+    },
+    {
+      "offset": 250400,
+      "bytes": 32,
+      "text": "无法修改游戏代码"
+    },
+    {
+      "offset": 250664,
+      "bytes": 18,
+      "text": "游戏版本不符"
+    },
+    {
+      "offset": 250688,
+      "bytes": 21,
+      "text": "游戏代码已更改"
+    },
+    {
+      "offset": 250816,
+      "bytes": 44,
+      "text": "异常停用，请重启游戏。"
+    }
+  ]
+}
