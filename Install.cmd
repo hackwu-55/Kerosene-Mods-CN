@@ -2,8 +2,8 @@
 setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
-echo Kerosene Mods CN   v1.0.0
-echo 请先退出游戏。选择要安装的扩展
+echo Kerosene Mods CN   v1.1.0
+echo 请退出游戏。先选扩展，再选 Kerosene 安装位置。
 echo [A] 全部安装
 echo [1] No Filter 去滤镜
 echo [2] Enhanced Gore 血腥增强

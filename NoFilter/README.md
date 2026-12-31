@@ -1,6 +1,6 @@
 # No Filter 1.0.0 · Kerosene 扩展
 
-把 `NoFilter.asi` 放在 `Kerosene.asi` 所在目录。本机 Suspect 的目录是 `%LOCALAPPDATA%\Suspect\mods`。只需复制这一个文件。要求 Kerosene 0.15.0 起的扩展 API 1.4 和可用的画面参数接口。若以前装过原版 `nofilter.luau`，请先停用原脚本，避免重复控制相同参数。
+把 `NoFilter.asi` 放在 `Kerosene.asi` 所在目录。使用多个启动器时，分别找到各自加载的 `Kerosene.asi`，每处只需复制一份 `NoFilter.asi`。也可以在合集安装器中按 `1`，再按编号多选安装位置。要求 Kerosene 0.15.0 起的扩展 API 1.4 和可用的画面参数接口。若以前装过原版 `nofilter.luau`，请先停用原脚本，避免重复控制相同参数。
 
 ## 使用
 

@@ -1,17 +1,142 @@
 ﻿#Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [string] $Mods = (Join-Path $env:LOCALAPPDATA 'Suspect\mods'),
+    [ValidateNotNullOrEmpty()]
+    [string[]] $Mods,
     [ValidateSet('All','NoFilter','EnhancedGore','GunFu')]
     [string] $Mod = 'All'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
-$Mods = (Get-Item -LiteralPath $Mods).FullName
 $selected = if ($Mod -eq 'All') { 'NoFilter','EnhancedGore','GunFu' } else { $Mod }
 $locale = 'Kerosene\locales\zh-CN.ini'
-$changes = [ordered]@{}
+
+function ResolveFolder([string] $Path, [switch] $RequireKerosene) {
+    $path = [Environment]::ExpandEnvironmentVariables($Path.Trim().Trim('"', "'"))
+    if (!$path) { throw '请输入目录或 Kerosene.asi 的路径。' }
+    if ($path -match '^[a-z]:$') { $path += '\' }
+    $item = Get-Item -LiteralPath $path -Force -ErrorAction Stop
+    if ($item -is [IO.FileInfo] -and $item.Name -eq 'Kerosene.asi') {
+        $item = $item.Directory
+    }
+    if ($item -isnot [IO.DirectoryInfo]) { throw "请选择文件夹或 Kerosene.asi 文件。收到 $path" }
+    if ($RequireKerosene -and ![IO.File]::Exists([IO.Path]::Combine($item.FullName, 'Kerosene.asi'))) {
+        throw "未找到 $($item.FullName)\Kerosene.asi。可用 S 搜索子目录。"
+    }
+    if ($item.Parent) { return $item.FullName.TrimEnd('\') }
+    return $item.FullName
+}
+
+function FindKerosene([IO.DirectoryInfo] $Folder, $Found, [switch] $Quick) {
+    $pending = [Collections.Generic.Stack[IO.DirectoryInfo]]::new()
+    $pending.Push($Folder)
+    $progress = [Diagnostics.Stopwatch]::StartNew()
+    $skipped = 0
+    while ($pending.Count) {
+        $current = $pending.Pop()
+        if ($progress.Elapsed.TotalSeconds -ge 3) {
+            Write-Host "正在搜索 $($current.FullName)  已找到 $($Found.Count) 处"
+            $progress.Restart()
+        }
+        if ([IO.File]::Exists([IO.Path]::Combine($current.FullName, 'Kerosene.asi'))) {
+            $Found[$current.FullName] = $true
+        }
+        # 快速查找只展开起点和它的直接子目录，最多检查两层。
+        if ($Quick -and $current.FullName -ne $Folder.FullName -and $current.Parent.FullName -ne $Folder.FullName) {
+            continue
+        }
+        try { $children = $current.GetDirectories() }
+        catch [UnauthorizedAccessException] { $skipped++; continue }
+        catch [IO.IOException] { $skipped++; continue }
+        foreach ($child in $children) {
+            if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+            if ($child.Name -in @('Kerosene-Mods-CN-Backup', '$RECYCLE.BIN', 'System Volume Information', '.git')) { continue }
+            if ($Quick -and $child.Name -in @('Temp', 'Packages', 'Cache')) { continue }
+            $pending.Push($child)
+        }
+    }
+    if ($skipped) { Write-Host "已跳过 $skipped 个无法读取的目录。" }
+}
+
+function ReadPathChoice([string] $Prompt) {
+    if (![Console]::IsInputRedirected) { return (Read-Host $Prompt).Trim() }
+    Write-Host "$Prompt > " -NoNewline
+    $answer = [Console]::ReadLine()
+    if ($null -eq $answer) { return 'Q' }
+    return $answer.Trim()
+}
+
+function SelectFolders {
+    $found = [ordered]@{}
+    Write-Host '正在快速查找 Kerosene.asi …'
+    foreach ($root in @($env:LOCALAPPDATA, $env:APPDATA, $env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+        if ($root -and [IO.Directory]::Exists($root)) {
+            FindKerosene ([IO.DirectoryInfo]::new($root)) $found -Quick
+        }
+    }
+    while ($true) {
+        $paths = @($found.Keys)
+        Write-Host ''
+        if ($paths.Count) {
+            Write-Host '请选择要安装到的 Kerosene 目录'
+            for ($i = 0; $i -lt $paths.Count; $i++) {
+                Write-Host "[$($i+1)] $($paths[$i])"
+            }
+            Write-Host '输入编号并回车。多选示例 1,3   [A] 安装到以上全部目录'
+        } else {
+            Write-Host '暂未找到 Kerosene.asi，可搜索游戏库或手动添加。'
+        }
+        Write-Host '[S] 搜索指定目录或盘符   [M] 输入路径   [F] 浏览文件   [Q] 退出'
+        $answer = ReadPathChoice '请选择'
+        if (!$answer) { continue }
+        if ($answer -eq 'Q') { return }
+        if ($answer -in @('M','S','F')) {
+            try {
+                if ($answer -eq 'F') {
+                    Add-Type -AssemblyName System.Windows.Forms
+                    $dialog = [Windows.Forms.OpenFileDialog]::new()
+                    try {
+                        $dialog.Title = '选择要添加的 Kerosene.asi'
+                        $dialog.Filter = 'Kerosene.asi|Kerosene.asi'
+                        if ($dialog.ShowDialog() -ne 'OK') { continue }
+                        $path = $dialog.FileName
+                    } finally { $dialog.Dispose() }
+                } elseif ($answer -eq 'S') {
+                    $path = ReadPathChoice '输入搜索起点（如 D:\Games 或 D:\），回车返回'
+                } else {
+                    $path = ReadPathChoice '粘贴或拖入目录、Kerosene.asi 文件，回车返回'
+                }
+                if (!$path) { continue }
+                if ($answer -eq 'S') {
+                    $root = ResolveFolder $path
+                    Write-Host "正在搜索 $root 及其子目录 …"
+                    $before = $found.Count
+                    FindKerosene ([IO.DirectoryInfo]::new($root)) $found
+                    Write-Host "本次新增 $($found.Count - $before) 处。"
+                } else {
+                    $folder = ResolveFolder $path -RequireKerosene
+                    $found[$folder] = $true
+                    Write-Host "列表已包含 $folder"
+                }
+            } catch { Write-Host $_.Exception.Message -ForegroundColor Yellow }
+            continue
+        }
+        if ($answer -eq 'A' -and $paths.Count) { return $paths }
+        $indices = $answer -split '[,，\s]+'
+        $chosen = [ordered]@{}
+        foreach ($number in $indices) {
+            $index = 0
+            if (![int]::TryParse($number, [ref]$index) -or $index -lt 1 -or $index -gt $paths.Count) {
+                $chosen.Clear()
+                break
+            }
+            $chosen[$paths[$index - 1]] = $true
+        }
+        if ($chosen.Count) { return $chosen.Keys }
+        Write-Host '选择无效，请按列表中的编号或字母重新输入。' -ForegroundColor Yellow
+    }
+}
 
 function FileHash([string] $File) {
     if (!(Test-Path -LiteralPath $File -PathType Leaf)) { return 'missing' }
@@ -32,6 +157,7 @@ function StageFile([string] $Name, [string] $Source, [string] $Before) {
 function DownloadOriginal($Info, [string] $Name) {
     $zip = Join-Path $temp "$Name.zip"
     $original = Join-Path $temp "$Name.original"
+    if ((FileHash $original) -eq $Info.originalSHA256) { return $original }
     $localZip = Join-Path $PSScriptRoot ([IO.Path]::GetFileName($Info.url))
     if (Test-Path -LiteralPath $localZip -PathType Leaf) {
         $zip = $localZip
@@ -45,7 +171,7 @@ function DownloadOriginal($Info, [string] $Name) {
     $archive = [IO.Compression.ZipFile]::OpenRead($zip)
     try {
         $entry = $archive.GetEntry("mods/$Name.asi")
-        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $original)
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $original, $true)
     } finally { $archive.Dispose() }
     return $original
 }
@@ -126,9 +252,12 @@ function PrepareLanguage {
 
 function InstallChanges {
     if (!$changes.Count) { Write-Host '已是当前版本，无需更改。'; return }
-    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-    $backup = Join-Path (Split-Path $Mods -Parent) "Kerosene-Mods-CN-Backup\$stamp"
+    $stamp = (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,8)
+    $parent = [IO.Directory]::GetParent($Mods)
+    $baseDir = if ($parent) { $parent.FullName } else { $Mods }
+    $backup = Join-Path $baseDir "Kerosene-Mods-CN-Backup\$stamp"
     [IO.Directory]::CreateDirectory($backup) | Out-Null
+    [IO.File]::WriteAllText((Join-Path $backup 'target.txt'), $Mods, $utf8)
     Write-Host "备份位置 $backup"
     $written = [Collections.Generic.Stack[string]]::new()
     $created = @()
@@ -170,14 +299,11 @@ function InstallChanges {
     }
 }
 
-if (!(Test-Path -LiteralPath "$Mods\Kerosene.asi" -PathType Leaf)) { throw "未找到 $Mods\Kerosene.asi" }
-if ('GunFu' -in $selected -and (Test-Path -LiteralPath "$Mods\GunFuBeta.asi")) {
-    throw '请先移出 GunFuBeta.asi，避免重复加载。'
-}
-Write-Host "目标目录 $Mods"
-$temp = Join-Path ([IO.Path]::GetTempPath()) ("Kerosene-CN-" + [Guid]::NewGuid().ToString('N'))
-[IO.Directory]::CreateDirectory($temp) | Out-Null
-try {
+function InstallFolder([string] $Mods) {
+    $changes = [ordered]@{}
+    if ('GunFu' -in $selected -and (Test-Path -LiteralPath "$Mods\GunFuBeta.asi")) {
+        throw '请先移出 GunFuBeta.asi，避免重复加载。'
+    }
     if ('NoFilter' -in $selected) {
         $source = Join-Path $PSScriptRoot 'NoFilter\NoFilter.asi'
         if (!(Test-Path -LiteralPath $source -PathType Leaf)) { throw '请下载发行包，或先运行 NoFilter\src\build.bat。' }
@@ -190,7 +316,38 @@ try {
     }
     if ('GunFu' -in $selected) { PrepareTranslation 'GunFu' }
     InstallChanges
-    Write-Host '完成。请在 Kerosene 中选择简体中文，打开「扩展」。'
+}
+
+$targets = $Mods
+if (!$PSBoundParameters.ContainsKey('Mods')) {
+    $targets = @(SelectFolders)
+    if (!$targets.Count) { return }
+}
+$processed = @{}
+$failures = [Collections.Generic.List[string]]::new()
+$success = 0
+$temp = Join-Path ([IO.Path]::GetTempPath()) ("Kerosene-CN-" + [Guid]::NewGuid().ToString('N'))
+[IO.Directory]::CreateDirectory($temp) | Out-Null
+try {
+    foreach ($path in $targets) {
+        try {
+            $folder = ResolveFolder $path -RequireKerosene
+            if ($processed.ContainsKey($folder)) { continue }
+            $processed[$folder] = $true
+            Write-Host "目标目录 $folder"
+            InstallFolder $folder
+            $success++
+        } catch {
+            $failures.Add($path)
+            Write-Host "安装失败 [$path] $($_.Exception.Message)" -ForegroundColor Red
+        }
+    }
 } finally {
     [IO.Directory]::Delete($temp,$true)
+}
+Write-Host "成功 $success 处，失败 $($failures.Count) 处。"
+if ($success) { Write-Host '请在 Kerosene 中选择简体中文，打开「扩展」。' }
+if ($failures.Count) {
+    foreach ($path in $failures) { Write-Host "未完成 $path" -ForegroundColor Yellow }
+    exit 1
 }
