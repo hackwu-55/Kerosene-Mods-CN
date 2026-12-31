@@ -14,10 +14,13 @@ $locale = 'Kerosene\locales\zh-CN.ini'
 $changes = [ordered]@{}
 
 function FileHash([string] $File) {
-    if (Test-Path -LiteralPath $File -PathType Leaf) {
-        return (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash
-    }
-    return 'missing'
+    if (!(Test-Path -LiteralPath $File -PathType Leaf)) { return 'missing' }
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [IO.File]::OpenRead($File)
+        try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
+        finally { $stream.Dispose() }
+    } finally { $sha.Dispose() }
 }
 
 function StageFile([string] $Name, [string] $Source, [string] $Before) {
